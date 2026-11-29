@@ -3,9 +3,11 @@ body {
   margin: 0;
   height: 100%;
   background: #000;
+  overflow: hidden;
 }
 
 main {
+  position: relative;
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
@@ -13,7 +15,65 @@ main {
   justify-content: center;
 }
 
+.fade {
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.fade.on {
+  opacity: 1;
+}
+
 .logo {
+  position: relative;
+  z-index: 1;
   width: min(40vw, 320px);
   height: auto;
+}
+
+/* desktop: photos popping up in random spots (can sit over the logo) */
+.tile {
+  position: fixed;
+  z-index: 2;
+  aspect-ratio: 3 / 4;
+  height: auto;
+  object-fit: cover;
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+/* mobile: one photo at a time, in the logo's place */
+.stage {
+  position: fixed;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(78vw, calc(62dvh * 0.75));
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.contact {
+  position: fixed;
+  z-index: 3;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 9px 20px;
+  font: 500 13px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0.06em;
+  color: #fff;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.contact:hover,
+.contact:focus-visible {
+  background: #fff;
+  color: #000;
+  outline: none;
 }
