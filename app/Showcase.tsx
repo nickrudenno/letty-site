@@ -4,8 +4,11 @@ import { useEffect, useRef, useState } from "react";
 
 const IMAGES = [1, 2, 3, 4, 5, 6].map((n) => `/images/${n}.jpg`);
 const FADE = 1200; // ms, must match the CSS transition
-const HOLD = 3500; // ms an image stays fully visible
-const MAX_TILES = 3; // desktop: images on screen at once
+const HOLD = 3500; // mobile: ms an image stays fully visible
+const DESKTOP_HOLD = 2200; // desktop: ms an image stays fully visible
+const SPAWN_MIN = 600; // desktop: ms between new images (random in this range)
+const SPAWN_MAX = 1300;
+const MAX_TILES = 4; // desktop: images on screen at once
 const LOGO_HOLD = 1600; // mobile: how long the logo shows between images
 const BUTTON_ZONE = 90; // px kept clear at the bottom for the contact button
 
@@ -36,8 +39,10 @@ function place(current: Tile[], lastSrc: string | null, id: number): Tile | null
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const margin = 24;
-  let w = Math.min(Math.max(vw * rand(0.13, 0.2), 160), 340);
-  if ((w * 4) / 3 > vh * 0.45) w = (vh * 0.45 * 3) / 4;
+  // bias toward smaller sizes with the occasional big one
+  const scale = 0.08 + Math.pow(Math.random(), 1.6) * 0.2; // 8%–28% of viewport width
+  let w = Math.min(Math.max(vw * scale, 110), 460);
+  if ((w * 4) / 3 > vh * 0.62) w = (vh * 0.62 * 3) / 4;
   const h = (w * 4) / 3;
 
   const used = new Set(current.map((t) => t.src));
@@ -88,13 +93,13 @@ function useDesktopTiles(active: boolean) {
           lastSrc = tile.src;
           update((ts) => [...ts, tile]);
           later(() => setVisible(tile.id, true), 50);
-          later(() => setVisible(tile.id, false), 50 + FADE + HOLD);
-          later(() => update((ts) => ts.filter((t) => t.id !== tile.id)), 50 + FADE * 2 + HOLD);
+          later(() => setVisible(tile.id, false), 50 + FADE + DESKTOP_HOLD);
+          later(() => update((ts) => ts.filter((t) => t.id !== tile.id)), 50 + FADE * 2 + DESKTOP_HOLD);
         }
       }
-      later(spawn, rand(1400, 2800));
+      later(spawn, rand(SPAWN_MIN, SPAWN_MAX));
     };
-    later(spawn, 900);
+    later(spawn, 500);
 
     return () => {
       timers.forEach(clearTimeout);
